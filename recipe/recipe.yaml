@@ -1,0 +1,62 @@
+schema_version: 1
+
+context:
+  name: Ascii85
+  version: "3.0.0"
+  ruby_min: "3.3"
+
+package:
+  name: rb-ascii85
+  version: ${{ version }}
+
+source:
+  - url: https://rubygems.org/downloads/${{ name }}-${{ version }}.gem
+    sha256: 84b4fe7bf61e0ca1e24e03fac3fa3663c6e18bb96576d1101c0d27712f96925d
+  - path: ascii85.bat
+
+build:
+  number: 0
+  noarch: generic
+  script:
+    - gem install -N -l -V --norc --ignore-dependencies -n $PREFIX/bin ${{ name }}-${{ version }}.gem
+    - gem unpack ${{ name }}-${{ version }}.gem
+    - cp -v ascii85.bat $PREFIX/bin/ascii85.bat
+
+requirements:
+  host:
+    - ruby ${{ ruby_min }}.*
+  run:
+    - ruby >=${{ ruby_min }}
+
+tests:
+  - package_contents:
+      files:
+        - share/rubygems/gems/${{ name }}-${{ version }}/lib/ascii85.rb
+        - bin/ascii85
+        - share/rubygems/specifications/${{ name }}-${{ version }}.gemspec
+        - bin/ascii85.bat
+  - script:
+      - ruby -r ascii85 -e 'exit 0'
+      - ascii85 -h
+    requirements:
+      run:
+        - ruby ${{ ruby_min }}.*
+  - script:
+      - ruby -r ascii85 -e 'exit 0'
+      - ascii85 -h
+    requirements:
+      run:
+        - ruby 4.0.*
+
+about:
+  homepage: https://rubygems.org/gems/Ascii85
+  license: MIT
+  license_file: ${{ name }}-${{ version }}/LICENSE
+  summary: Ascii85 provides methods to encode/decode Adobe's binary-to-text encoding of the same name.
+  documentation: https://www.rubydoc.info/gems/Ascii85
+  repository: https://github.com/datawraith/ascii85gem
+
+extra:
+  recipe-maintainers:
+    - ajaypnair09
+    - conda-forge/ruby
